@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '../../components/DataTable'
 
-export default function audit-logsAdminPage() {
+export default function AuditLogsAdminPage() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
