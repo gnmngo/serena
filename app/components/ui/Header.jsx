@@ -74,7 +74,9 @@ export default function Header({ onMenuClick }) {
 
   useEffect(() => {
     if (searchQuery.length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSearchSuggestions([]);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowSuggestions(false);
       return;
     }

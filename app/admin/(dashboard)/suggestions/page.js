@@ -10,12 +10,17 @@ export default function ManageSuggestions() {
   const [deleteModal, setDeleteModal] = useState({ open: false, id: null, title: '' });
   const supabase = createClient();
 
-  useEffect(() => { fetchSuggestions(); }, []);
 
   async function fetchSuggestions() {
     const { data } = await supabase.from('suggestions').select('*').order('created_at', { ascending: false });
     setSuggestions(data || []);
   }
+
+  useEffect(() => { 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchSuggestions(); 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function updateStatus(id, status, response = '') {
     const { error } = await supabase

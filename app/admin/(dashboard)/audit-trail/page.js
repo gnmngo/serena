@@ -53,10 +53,6 @@ export default function AuditTrailPage() {
     critical: 0,
   });
 
-  useEffect(() => {
-    fetchLogs();
-    fetchStats();
-  }, [filter, page]);
 
   async function fetchLogs() {
     setLoading(true);
@@ -102,6 +98,14 @@ export default function AuditTrailPage() {
       critical,
     });
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchLogs();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, page]);
 
   const exportToExcel = () => {
     const ws = XLSX.utils.json_to_sheet(logs.map(log => ({

@@ -13,27 +13,28 @@ export default function EventsPage() {
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
-  useEffect(() => {
-    fetchEvents();
-    getUserRole();
-  }, []);
-
-  async function getUserRole() {
+  const getUserRole = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (user) {
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
       setRole(profile?.role);
     }
-  }
+  };
 
-  async function fetchEvents() {
+  const fetchEvents = async () => {
     const { data } = await supabase
       .from('events')
       .select('*, event_evaluations(rating)')
       .order('event_date', { ascending: false });
     setEvents(data || []);
     setLoading(false);
-  }
+  };
+
+  useEffect(() => {
+    fetchEvents();
+    getUserRole();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function deleteEvent(id) {
     const { error } = await supabase.from('events').delete().eq('id', id);

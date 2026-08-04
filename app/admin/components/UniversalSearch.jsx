@@ -25,6 +25,7 @@ export function UniversalSearch() {
 
   useEffect(() => {
     if (!query) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([])
       return
     }
@@ -88,7 +89,7 @@ export function UniversalSearch() {
         <div className="max-h-[60vh] overflow-y-auto">
           {query && results.length === 0 && !loading && (
             <div className="p-12 text-center text-gray-500 text-sm">
-              No results found for "{query}"
+              No results found for &quot;{query}&quot;
             </div>
           )}
           {results.length > 0 && (

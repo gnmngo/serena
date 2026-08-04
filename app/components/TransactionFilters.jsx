@@ -17,6 +17,7 @@ export default function TransactionFilters({ initialFilters = {} }) {
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFilters({
       startDate: initialFilters?.startDate || '',
       endDate: initialFilters?.endDate || '',

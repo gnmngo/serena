@@ -22,7 +22,7 @@ export default function FinancesPage() {
               </div>
               <h1 className="font-heading text-4xl font-bold mb-4">Financial Transparency</h1>
               <p className="text-gray-600 max-w-2xl text-lg">
-                Complete and open access to the Student Council's budgets, income sources, expenses, and liquidation reports.
+                Complete and open access to the Student Council&apos;s budgets, income sources, expenses, and liquidation reports.
               </p>
             </div>
             <div className="flex gap-3">

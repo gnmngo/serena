@@ -1,21 +1,41 @@
-'use client'
-import { Plus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { DataTable } from '../../components/DataTable'
+import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
+import { UsersClient } from './UsersClient'
 
-export default function usersAdminPage() {
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 capitalize">users</h1>
-          <p className="text-sm text-gray-500">Manage users records.</p>
-        </div>
-        <Button className="flex items-center gap-2">
-          <Plus className="w-4 h-4" /> Add New
-        </Button>
-      </div>
-      <DataTable columns={[{ accessorKey: 'id', header: 'ID' }, { accessorKey: 'name', header: 'Name' }, { accessorKey: 'created_at', header: 'Created At' }]} data={[]} />
-    </div>
-  )
+export const metadata = {
+  title: 'User Management | Admin | SERENA',
+}
+
+export default async function UsersAdminPage() {
+  const supabase = await createClient()
+  const adminClient = createAdminClient()
+
+  // Verify auth
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return <div>Unauthorized</div>
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'super_admin') {
+    return <div className="p-12 text-center text-gray-500">Access Denied. Only super administrators can manage users.</div>
+  }
+
+  // Fetch users from Auth via Admin API
+  const { data: authData } = await adminClient.auth.admin.listUsers()
+  
+  // Fetch profiles
+  const { data: profiles } = await supabase.from('profiles').select('*')
+
+  const mergedUsers = (authData?.users || []).map(u => {
+    const p = profiles?.find(p => p.id === u.id) || {}
+    return {
+      id: u.id,
+      email: u.email,
+      created_at: u.created_at,
+      last_sign_in_at: u.last_sign_in_at,
+      is_banned: u.banned_until ? true : false,
+      ...p
+    }
+  })
+
+  return <UsersClient initialUsers={mergedUsers} />
 }

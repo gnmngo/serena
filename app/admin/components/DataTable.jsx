@@ -16,8 +16,7 @@ export function DataTable({
   data, 
   searchKey,
   searchPlaceholder = "Search...",
-  onBulkAction,
-  bulkActionLabel = "Delete Selected"
+  bulkActions = []
 }) {
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState([]);
@@ -46,6 +45,33 @@ export function DataTable({
   const hasSelection = Object.keys(rowSelection).length > 0;
   const selectedRows = table.getFilteredSelectedRowModel().rows;
 
+  const exportCSV = () => {
+    const rows = table.getFilteredRowModel().rows.map(row => row.original);
+    if (!rows.length) return;
+    
+    // Get headers
+    const headers = columns.filter(c => c.accessorKey || c.id).map(c => c.header || c.accessorKey || c.id);
+    
+    const csvRows = [headers.join(',')];
+    
+    rows.forEach(row => {
+      const values = columns.filter(c => c.accessorKey || c.id).map(col => {
+        const val = col.accessorKey ? row[col.accessorKey] : '';
+        // Escape quotes and wrap in quotes to handle commas in values
+        return `"${String(val || '').replace(/"/g, '""')}"`;
+      });
+      csvRows.push(values.join(','));
+    });
+    
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `export-${new Date().getTime()}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4">
       {/* Toolbar */}
@@ -64,19 +90,24 @@ export function DataTable({
               />
             </div>
           )}
-          {hasSelection && onBulkAction && (
-            <Button 
-              variant="destructive" 
-              size="sm"
-              onClick={() => onBulkAction(selectedRows.map(r => r.original))}
-            >
-              {bulkActionLabel} ({selectedRows.length})
-            </Button>
+          {hasSelection && bulkActions.length > 0 && (
+            <div className="flex gap-2">
+              {bulkActions.map((action, i) => (
+                <Button 
+                  key={i}
+                  variant={action.variant || "outline"} 
+                  size="sm"
+                  onClick={() => action.action(selectedRows.map(r => r.original))}
+                >
+                  {action.label} ({selectedRows.length})
+                </Button>
+              ))}
+            </div>
           )}
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
-          <Button variant="outline" size="sm" className="hidden sm:flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={exportCSV} className="hidden sm:flex items-center gap-2">
             <Download className="w-4 h-4" /> Export CSV
           </Button>
           <div className="relative group">

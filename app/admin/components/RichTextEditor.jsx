@@ -91,7 +91,12 @@ const MenuBar = ({ editor }) => {
   );
 };
 
-export function RichTextEditor({ content, onChange }) {
+import { useEffect, useRef } from 'react';
+
+export function RichTextEditor({ content, onChange, onAutoSave }) {
+  const [isDirty, setIsDirty] = useState(false);
+  const contentRef = useRef(content);
+
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -109,14 +114,49 @@ export function RichTextEditor({ content, onChange }) {
       },
     },
     onUpdate: ({ editor }) => {
-      onChange(editor.getHTML());
+      const html = editor.getHTML();
+      onChange(html);
+      contentRef.current = html;
+      setIsDirty(true);
     },
   });
 
+  // Auto-save every 30 seconds if dirty
+  useEffect(() => {
+    if (!onAutoSave) return;
+    
+    const interval = setInterval(() => {
+      if (isDirty) {
+        onAutoSave(contentRef.current);
+        setIsDirty(false);
+      }
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [isDirty, onAutoSave]);
+
+  // Warn on unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
+
   return (
-    <div className="border border-gray-200 rounded-xl shadow-sm overflow-hidden bg-white flex flex-col">
+    <div className="border border-gray-200 rounded-xl shadow-sm overflow-hidden bg-white flex flex-col relative">
       <MenuBar editor={editor} />
       <EditorContent editor={editor} className="flex-1 overflow-y-auto" />
+      {onAutoSave && (
+        <div className="absolute bottom-2 right-2 text-xs text-gray-400 pointer-events-none">
+          {isDirty ? 'Unsaved changes...' : 'Saved'}
+        </div>
+      )}
     </div>
   );
 }

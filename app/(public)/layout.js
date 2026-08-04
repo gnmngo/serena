@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Navbar from '../components/Navbar';
 
 export default function PublicLayout({ children }) {
@@ -17,18 +18,18 @@ export default function PublicLayout({ children }) {
           <div>
             <h4 className="font-bold mb-4 text-accent">Quick Links</h4>
             <ul className="space-y-2 text-sm text-blue-100">
-              <li><a href="/about" className="hover:text-white">About Us</a></li>
-              <li><a href="/transparency" className="hover:text-white">Transparency Portal</a></li>
-              <li><a href="/projects" className="hover:text-white">Projects</a></li>
-              <li><a href="/feedback" className="hover:text-white">Feedback</a></li>
+              <li><Link href="/about" className="hover:text-white">About Us</Link></li>
+              <li><Link href="/transparency" className="hover:text-white">Transparency Portal</Link></li>
+              <li><Link href="/projects" className="hover:text-white">Projects</Link></li>
+              <li><Link href="/feedback" className="hover:text-white">Feedback</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="font-bold mb-4 text-accent">Resources</h4>
             <ul className="space-y-2 text-sm text-blue-100">
-              <li><a href="/documents" className="hover:text-white">Document Center</a></li>
-              <li><a href="/minutes" className="hover:text-white">Meeting Minutes</a></li>
-              <li><a href="/data" className="hover:text-white">Open Data</a></li>
+              <li><Link href="/documents" className="hover:text-white">Document Center</Link></li>
+              <li><Link href="/minutes" className="hover:text-white">Meeting Minutes</Link></li>
+              <li><Link href="/data" className="hover:text-white">Open Data</Link></li>
             </ul>
           </div>
           <div>

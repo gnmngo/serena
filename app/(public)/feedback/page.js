@@ -1,39 +1,22 @@
-import { MessageSquare, Paperclip, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
+import { MessageSquare, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FeedbackForm } from '../../components/FeedbackForm';
+import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
   title: 'Feedback Portal | SERENA',
   description: 'Submit feedback and track suggestions for the CEC Student Council',
 };
 
-const dummyFeedback = [
-  {
-    id: 1,
-    subject: 'Request for additional water dispensers',
-    category: 'Facilities',
-    status: 'Implemented',
-    date: 'Oct 15, 2026',
-    response: 'Two new water dispensers have been installed in the 3rd floor hallway.'
-  },
-  {
-    id: 2,
-    subject: 'Extend Library Hours during Midterms',
-    category: 'Academics',
-    status: 'Under Review',
-    date: 'Oct 28, 2026',
-    response: 'The council is currently coordinating with the Head Librarian regarding this request.'
-  },
-  {
-    id: 3,
-    subject: 'More programming competitions',
-    category: 'Events',
-    status: 'Approved',
-    date: 'Sep 20, 2026',
-    response: 'Approved. The CEC Hackathon is scheduled for November.'
-  }
-];
+export default async function FeedbackPortalPage() {
+  const supabase = await createClient();
+  const { data: feedback } = await supabase
+    .from('feedback')
+    .select('*')
+    .eq('is_public', true)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false });
 
-export default function FeedbackPortalPage() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <div className="bg-white border-b border-border py-12">
@@ -54,54 +37,7 @@ export default function FeedbackPortalPage() {
           
           {/* Submission Form */}
           <div>
-            <div className="card p-8 sticky top-24 shadow-lg shadow-gray-200/50">
-              <h2 className="font-heading text-2xl font-bold mb-6">Submit Feedback</h2>
-              <form className="space-y-5">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-gray-700">Name (Optional)</label>
-                    <input type="text" placeholder="Anonymous" className="w-full px-4 py-2 rounded-lg border border-border focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-gray-700">Student Number (Optional)</label>
-                    <input type="text" placeholder="202X-XXXXX" className="w-full px-4 py-2 rounded-lg border border-border focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Category *</label>
-                  <select className="w-full px-4 py-2 rounded-lg border border-border focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none bg-white transition-all">
-                    <option>Academics & Evaluation</option>
-                    <option>Facilities & Environment</option>
-                    <option>Student Events & Activities</option>
-                    <option>Financial Transparency</option>
-                    <option>Other Concerns</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Subject *</label>
-                  <input type="text" required placeholder="Brief summary of your feedback" className="w-full px-4 py-2 rounded-lg border border-border focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all" />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Message *</label>
-                  <textarea required rows="5" placeholder="Provide detailed information..." className="w-full px-4 py-2 rounded-lg border border-border focus:ring-2 focus:ring-primary/50 focus:border-primary outline-none transition-all resize-none"></textarea>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-gray-700">Attachment (Optional)</label>
-                  <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:bg-gray-50 transition-colors cursor-pointer">
-                    <Paperclip className="w-6 h-6 text-gray-400 mx-auto mb-2" />
-                    <span className="text-sm text-gray-500">Click to upload photo or document (Max 5MB)</span>
-                  </div>
-                </div>
-
-                <Button className="w-full bg-primary hover:bg-primary-dark text-white text-lg h-12 rounded-xl mt-4">
-                  Submit Feedback
-                </Button>
-              </form>
-            </div>
+            <FeedbackForm />
           </div>
 
           {/* Public Feedback Tracking */}
@@ -113,32 +49,42 @@ export default function FeedbackPortalPage() {
             </div>
 
             <div className="space-y-4">
-              {dummyFeedback.map((item) => (
-                <div key={item.id} className="card p-6">
-                  <div className="flex justify-between items-start mb-3">
-                    <span className="badge bg-gray-100 text-gray-600">{item.category}</span>
-                    <span className="text-xs font-medium text-gray-400">{item.date}</span>
-                  </div>
-                  
-                  <h3 className="font-bold text-lg text-gray-900 mb-4">{item.subject}</h3>
-                  
-                  <div className="bg-gray-50 rounded-lg p-4 border border-border">
-                    <div className="flex items-center gap-2 mb-2 font-semibold text-sm">
-                      Council Action:
-                      {item.status === 'Implemented' && <span className="text-success flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Implemented</span>}
-                      {item.status === 'Approved' && <span className="text-primary flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Approved</span>}
-                      {item.status === 'Under Review' && <span className="text-warning flex items-center gap-1"><Clock className="w-4 h-4" /> Under Review</span>}
-                      {item.status === 'Declined' && <span className="text-danger flex items-center gap-1"><XCircle className="w-4 h-4" /> Declined</span>}
+              {!feedback?.length ? (
+                <div className="text-center py-12 text-gray-500">No public feedback available yet.</div>
+              ) : (
+                feedback.map((item) => (
+                  <div key={item.id} className="card p-6">
+                    <div className="flex justify-between items-start mb-3">
+                      <span className="badge bg-gray-100 text-gray-600">{item.category}</span>
+                      <span className="text-xs font-medium text-gray-400">{new Date(item.created_at).toLocaleDateString()}</span>
                     </div>
-                    <p className="text-sm text-gray-700">{item.response}</p>
+                    
+                    <h3 className="font-bold text-lg text-gray-900 mb-4">{item.subject}</h3>
+                    
+                    <div className="bg-gray-50 rounded-lg p-4 border border-border">
+                      <div className="flex items-center gap-2 mb-2 font-semibold text-sm">
+                        Council Action:
+                        {item.status === 'resolved' && <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Resolved</span>}
+                        {item.status === 'approved' && <span className="text-primary flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Approved</span>}
+                        {item.status === 'received' && <span className="text-amber-600 flex items-center gap-1"><Clock className="w-4 h-4" /> Under Review</span>}
+                        {item.status === 'declined' && <span className="text-red-600 flex items-center gap-1"><XCircle className="w-4 h-4" /> Declined</span>}
+                      </div>
+                      {item.admin_response ? (
+                        <p className="text-sm text-gray-700">{item.admin_response}</p>
+                      ) : (
+                        <p className="text-sm text-gray-500 italic">No response provided yet.</p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
             
-            <div className="pt-4 text-center">
-              <Button variant="outline">Load Previous Feedback</Button>
-            </div>
+            {feedback?.length > 0 && (
+              <div className="pt-4 text-center">
+                <Button variant="outline">Load Previous Feedback</Button>
+              </div>
+            )}
           </div>
 
         </div>

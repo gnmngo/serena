@@ -1,48 +1,43 @@
-import { FileText, Search, Filter, Folder, Download, Clock, Star } from 'lucide-react';
+import { FileText, Search, Filter, Folder, Clock, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { createClient } from '../../lib/supabase/server';
+import { DocumentPreview } from '../../components/DocumentPreview';
 
 export const metadata = {
   title: 'Document Center | SERENA',
   description: 'Public document repository of the CEC Student Council',
 };
 
-const dummyDocs = [
-  {
-    title: 'Student Handbook Addendum 2026',
-    category: 'Guidelines',
-    size: '3.4 MB',
-    date: 'Oct 20, 2026',
-    downloads: 145,
-    isPopular: true
-  },
-  {
-    title: 'Constitutional By-Laws',
-    category: 'Policy',
-    size: '5.1 MB',
-    date: 'Aug 1, 2026',
-    downloads: 502,
-    isPopular: true
-  },
-  {
-    title: 'Official Request Form - Event Venue',
-    category: 'Forms',
-    size: '150 KB',
-    date: 'Sep 10, 2026',
-    downloads: 89,
-    isPopular: false
-  },
-  {
-    title: 'General Assembly Presentation',
-    category: 'Presentations',
-    size: '12 MB',
-    date: 'Sep 05, 2026',
-    downloads: 45,
-    isPopular: false
-  }
-];
+export default async function DocumentCenterPage({ searchParams }) {
+  const query = searchParams?.q || '';
+  const category = searchParams?.category || '';
+  
+  const supabase = await createClient();
+  
+  let dbQuery = supabase
+    .from('documents')
+    .select('*, document_categories(name), media(url, file_size)')
+    .eq('is_published', true)
+    .order('created_at', { ascending: false });
 
-export default function DocumentCenterPage() {
+  if (query) {
+    dbQuery = dbQuery.ilike('title', `%${query}%`);
+  }
+  if (category && category !== 'All Documents') {
+    dbQuery = dbQuery.eq('document_categories.name', category);
+  }
+
+  const { data: documents } = await dbQuery;
+  const filteredDocs = category && category !== 'All Documents' ? documents?.filter(d => d.document_categories?.name === category) : documents;
+
+  // We fetch unique categories for the sidebar
+  const { data: catData } = await supabase
+    .from('document_categories')
+    .select('name')
+    .order('name');
+  
+  const uniqueCategories = ['All Documents', ...new Set(catData?.map(d => d.name).filter(Boolean) || [])];
+
   return (
     <div className="min-h-screen bg-background pb-20">
       <div className="bg-white border-b border-border py-12">
@@ -65,13 +60,19 @@ export default function DocumentCenterPage() {
           <div className="space-y-6">
             <div className="card p-6">
               <h3 className="font-heading font-bold text-lg mb-4 border-b border-border pb-4">Categories</h3>
-              <div className="space-y-2">
-                {['All Documents', 'Guidelines', 'Policy', 'Forms', 'Presentations', 'Archived'].map((cat, i) => (
-                  <button key={cat} className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${i === 0 ? 'bg-blue-50 text-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}>
+              <form className="space-y-2">
+                {uniqueCategories.map((cat, i) => (
+                  <button 
+                    key={cat} 
+                    name="category"
+                    value={cat}
+                    type="submit"
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors ${(category === cat || (!category && i === 0)) ? 'bg-blue-50 text-primary' : 'text-gray-600 hover:bg-gray-50 hover:text-primary'}`}
+                  >
                     {cat}
                   </button>
                 ))}
-              </div>
+              </form>
             </div>
             
             <div className="card p-6 bg-gradient-to-br from-primary to-primary-dark text-white">
@@ -83,51 +84,50 @@ export default function DocumentCenterPage() {
 
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-border shadow-sm">
+            <form className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-border shadow-sm">
               <div className="relative w-full">
                 <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input 
                   type="text" 
+                  name="q"
+                  defaultValue={query}
                   placeholder="Search documents by title, keyword, or tag..." 
                   className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
               </div>
-              <Button variant="outline" className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                <Filter className="w-4 h-4" /> Sort By: Newest
+              <Button type="submit" variant="outline" className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                <Filter className="w-4 h-4" /> Filter
               </Button>
-            </div>
+            </form>
 
             <div className="grid grid-cols-1 gap-4">
-              {dummyDocs.map((doc, i) => (
-                <div key={i} className="card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-primary transition-colors group">
-                  <div className="flex items-start gap-4 flex-1 w-full">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${doc.isPopular ? 'bg-amber-50 text-amber-500' : 'bg-gray-100 text-gray-500'} group-hover:bg-primary group-hover:text-white transition-colors`}>
-                      {doc.isPopular ? <Star className="w-6 h-6 fill-current" /> : <FileText className="w-6 h-6" />}
+              {!filteredDocs?.length ? (
+                <div className="text-center py-12 text-gray-500">No documents found.</div>
+              ) : (
+                filteredDocs.map((doc) => (
+                  <div key={doc.id} className="card p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-primary transition-colors group">
+                    <div className="flex items-start gap-4 flex-1 w-full">
+                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-gray-100 text-gray-500 group-hover:bg-primary group-hover:text-white transition-colors`}>
+                        <FileText className="w-6 h-6" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h4 className="font-bold text-lg text-gray-900 group-hover:text-primary transition-colors">{doc.title}</h4>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
+                          {doc.document_categories?.name && <span className="badge badge-info">{doc.document_categories.name}</span>}
+                          <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> Updated {new Date(doc.updated_at).toLocaleDateString()}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-bold text-lg text-gray-900 group-hover:text-primary transition-colors">{doc.title}</h4>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-500">
-                        <span className="badge badge-info">{doc.category}</span>
-                        <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> Updated {doc.date}</span>
-                        <span>{doc.size}</span>
-                        <span>{doc.downloads} downloads</span>
-                      </div>
+                    <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                      {doc.media?.url && (
+                        <DocumentPreview url={doc.media.url} name={doc.title} type="application/pdf" />
+                      )}
                     </div>
                   </div>
-                  <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-                    <Button variant="outline" size="sm" className="w-full sm:w-auto text-gray-600 group-hover:text-primary group-hover:border-primary">Preview</Button>
-                    <Button size="sm" className="w-full sm:w-auto bg-white text-primary border border-primary hover:bg-primary hover:text-white">
-                      <Download className="w-4 h-4 mr-2" /> Download
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-            
-            <div className="text-center pt-8">
-              <Button variant="ghost">Load More Documents</Button>
+                ))
+              )}
             </div>
           </div>
           

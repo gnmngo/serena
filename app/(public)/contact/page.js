@@ -126,7 +126,7 @@ export default function ContactPage() {
                 <div>
                   <h4 className="font-bold text-gray-900 mb-2">Are the financial records real-time?</h4>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    Financial records are updated after every official liquidation and audit period (usually monthly). You can view the exact 'Last Updated' timestamp on each dataset in the Open Data Portal.
+                    Financial records are updated after every official liquidation and audit period (usually monthly). You can view the exact &apos;Last Updated&apos; timestamp on each dataset in the Open Data Portal.
                   </p>
                 </div>
                 <div>

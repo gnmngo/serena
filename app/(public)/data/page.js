@@ -48,7 +48,7 @@ export default function OpenDataPortalPage() {
           </div>
           <h1 className="font-heading text-4xl font-bold mb-4">Open Data Portal</h1>
           <p className="text-gray-600 max-w-2xl text-lg">
-            Access raw, machine-readable datasets of the student council's operations. Free to download, analyze, and verify.
+            Access raw, machine-readable datasets of the student council&apos;s operations. Free to download, analyze, and verify.
           </p>
         </div>
       </div>
