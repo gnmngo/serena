@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/utils/supabase/client';
+import { createClient } from '@/lib/supabase/client';
 import DocumentPreview from './DocumentPreview';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';  // Fixed path
 import toast from 'react-hot-toast';

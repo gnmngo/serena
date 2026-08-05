@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { createClient } from '@/utils/supabase/client';
+import { createClient } from '@/lib/supabase/client';
 import {
   Home, FileText, Megaphone, Users, Star, Lightbulb,
   Edit3, Settings, DollarSign, LogOut, UserCircle,

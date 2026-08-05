@@ -1,5 +1,5 @@
 import { Server, Database, HardDrive, Cpu, Activity, ShieldCheck, Users } from 'lucide-react';
-import { createClient } from '@/utils/supabase/server';
+import { createClient } from '@/lib/supabase/server';
 import { WipeDataClient } from './WipeDataClient';
 
 export const metadata = {

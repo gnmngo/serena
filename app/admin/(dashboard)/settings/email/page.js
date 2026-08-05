@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Mail, Save, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { createClient } from '@/utils/supabase/client';
+import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 
 export default function SMTPSettingsPage() {

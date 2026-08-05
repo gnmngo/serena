@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Clock, User, CheckCircle2, AlertCircle, Edit, Trash2 } from 'lucide-react';
-import { createClient } from '@/utils/supabase/client';
+import { createClient } from '@/lib/supabase/client';
 
 export function ActivityHistory({ tableName, recordId }) {
   const [logs, setLogs] = useState([]);

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BellIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { createClient } from '@/utils/supabase/client';
+import { createClient } from '@/lib/supabase/client';
 import ConfirmDialog from './ConfirmDialog';
 
 export default function Header({ onMenuClick }) {

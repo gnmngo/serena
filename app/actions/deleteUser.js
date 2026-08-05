@@ -1,5 +1,5 @@
 'use server';
-import { createClient } from '@/utils/supabase/server';
+import { createClient } from '@/lib/supabase/server';
 
 export async function deleteUserAction(userId) {
   if (!userId) throw new Error('User ID required');

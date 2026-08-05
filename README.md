@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SERENA OS
 
-## Getting Started
+**SERENA OS** is an enterprise-grade digital governance Content Management System (CMS) and public transparency portal. It allows organizations and student councils to seamlessly manage announcements, projects, financial records, meeting minutes, organizational structures, and public documents while offering an outward-facing portal for public consumption.
 
-First, run the development server:
+## Features
+- **Public Portal:** Beautifully designed, modern frontend for users to view announcements, project statuses, and download official documents.
+- **Admin CMS Dashboard:** A secure administrative backend for managing content securely.
+- **Role-Based Access Control:** Differentiates between `super_admin`, `admin`, and `editor`.
+- **Row Level Security (RLS):** Airtight database security powered by Supabase.
+- **Full Audit Trail:** All administrative actions are recorded immutably.
+- **Soft Deletes:** Content is moved to a Recycle Bin rather than permanently deleted.
+- **Rich Text Editing:** Integrated Tiptap editor for rich content creation.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Technology Stack
+- **Framework:** Next.js 16.2.6 (App Router)
+- **UI Library:** React 19.2.4
+- **Database / Auth / Storage:** Supabase (PostgreSQL)
+- **Styling:** Tailwind CSS + shadcn/ui
+
+## Installation
+1. Clone the repository.
+2. Install dependencies: `npm install`
+3. Create a `.env.local` file (see below).
+4. Run the development server: `npm run dev`
+
+## Environment Variables
+Use `.env.example` as a template for your `.env.local` file.
+```text
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database Setup
+Ensure you run the SQL migrations located in the `/docs` or `/sql` directory within your Supabase project's SQL Editor to set up the necessary schemas and seeded roles.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Deployment
+The application is intended to pass a production build. Execute `npm run build` before deployment to verify the current state.
+Deploy using **Vercel** and ensure all environment variables are correctly mapped.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## License
+MIT License. See `LICENSE` file for more details.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contributors
+*Developed as a comprehensive university capstone project.*
