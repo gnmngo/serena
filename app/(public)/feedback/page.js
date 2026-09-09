@@ -1,10 +1,10 @@
-import { MessageSquare, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
+﻿import { MessageSquare, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FeedbackForm } from '../../components/FeedbackForm';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Feedback Portal | SERENA',
+  title: 'Feedback Portal | IRAYA',
   description: 'Submit feedback and track suggestions for the CEC Student Council',
 };
 

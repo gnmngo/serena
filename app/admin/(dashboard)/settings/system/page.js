@@ -1,9 +1,9 @@
-import { Server, Database, HardDrive, Cpu, Activity, ShieldCheck, Users } from 'lucide-react';
+﻿import { Server, Database, HardDrive, Cpu, Activity, ShieldCheck, Users } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { WipeDataClient } from './WipeDataClient';
 
 export const metadata = {
-  title: 'System Health & Metrics | SERENA',
+  title: 'System Health & Metrics | IRAYA',
 };
 
 export default async function SystemHealthPage() {

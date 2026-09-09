@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Menu } from 'lucide-react';
 import { Button } from './ui/button';
 import {
@@ -14,13 +15,17 @@ export default function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-primary text-white rounded-lg flex items-center justify-center font-heading font-bold text-lg group-hover:bg-primary-dark transition-colors">
-                PSU
-              </div>
+            <Link href="/" className="flex items-center gap-3 group">
+              <Image
+                src="/iraya-logo.png"
+                alt="IRAYA"
+                width={48}
+                height={48}
+                className="object-contain"
+              />
               <div>
-                <div className="font-heading font-bold text-lg leading-none tracking-tight text-primary">SERENA</div>
-                <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Transparency Portal</div>
+                <div className="font-heading font-bold text-lg leading-none tracking-tight text-primary">IRAYA</div>
+                <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Student Council Portal</div>
               </div>
             </Link>
           </div>

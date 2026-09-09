@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +61,7 @@ export default function TransparencySurvey({ type = 'pre' }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Transparency Survey ({type === 'pre' ? 'Before using SERENA' : 'After using SERENA'})</CardTitle>
+        <CardTitle>Transparency Survey ({type === 'pre' ? 'Before using IRAYA' : 'After using IRAYA'})</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         <p className="text-gray-600">On a scale of 1–10, how transparent do you believe the CEC Student Council is?</p>

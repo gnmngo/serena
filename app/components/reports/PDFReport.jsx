@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { Button } from '@/components/ui/button';
 import { FileText } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -18,7 +18,7 @@ export default function PDFReport({ transactions, summary, fileName = 'financial
     // Title
     doc.setFontSize(18);
     doc.setTextColor(52, 52, 52); // #343434
-    doc.text('SERENA Financial Report', pageWidth / 2, 20, { align: 'center' });
+    doc.text('IRAYA Financial Report', pageWidth / 2, 20, { align: 'center' });
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
     doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth / 2, 28, { align: 'center' });

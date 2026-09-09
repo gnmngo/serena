@@ -1,10 +1,10 @@
-import { Users, Search, Filter, Calendar, FileText, Download } from 'lucide-react';
+﻿import { Users, Search, Filter, Calendar, FileText, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 import { DocumentPreview } from '../../components/DocumentPreview';
 
 export const metadata = {
-  title: 'Meeting Minutes | SERENA',
+  title: 'Meeting Minutes | IRAYA',
   description: 'Official meeting minutes of the CEC Student Council',
 };
 

@@ -1,10 +1,10 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { Users, FileText, Target, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Committees | SERENA',
+  title: 'Committees | IRAYA',
   description: 'Committees of the CEC Student Council',
 };
 

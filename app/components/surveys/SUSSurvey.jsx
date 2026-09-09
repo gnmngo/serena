@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,7 +59,7 @@ export default function SUSSurvey() {
       <div className="text-center py-12">
         <div className="text-6xl mb-4">✅</div>
         <h2 className="text-2xl font-bold mb-2">Thank You!</h2>
-        <p className="text-gray-600">Your feedback helps us improve SERENA.</p>
+        <p className="text-gray-600">Your feedback helps us improve IRAYA.</p>
       </div>
     );
   }

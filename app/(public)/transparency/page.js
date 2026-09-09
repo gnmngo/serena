@@ -1,10 +1,10 @@
-import { ShieldCheck, FileText, PieChart, Users, CheckCircle2, AlertCircle, Calendar } from 'lucide-react';
+﻿import { ShieldCheck, FileText, PieChart, Users, CheckCircle2, AlertCircle, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { BudgetAllocationChart, SpendingTimelineChart } from './DashboardCharts';
 
 export const metadata = {
-  title: 'Transparency Dashboard | SERENA',
+  title: 'Transparency Dashboard | IRAYA',
   description: 'Official Digital Governance Transparency Dashboard',
 };
 

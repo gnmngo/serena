@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { Mail, Save, Send } from 'lucide-react';
@@ -13,7 +13,7 @@ export default function SMTPSettingsPage() {
     smtp_user: '',
     smtp_pass: '',
     smtp_from_email: '',
-    smtp_from_name: 'SERENA Admin',
+    smtp_from_name: 'IRAYA Admin',
     smtp_encryption: 'tls'
   });
   const [loading, setLoading] = useState(true);
@@ -142,7 +142,7 @@ export default function SMTPSettingsPage() {
               <input 
                 value={settings.smtp_from_name} 
                 onChange={e => setSettings({...settings, smtp_from_name: e.target.value})} 
-                placeholder="e.g. SERENA Admin"
+                placeholder="e.g. IRAYA Admin"
                 className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-primary focus:outline-none" 
               />
             </div>

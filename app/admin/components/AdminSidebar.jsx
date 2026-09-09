@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, Home, Megaphone, Target, Users, Shield, 
@@ -73,13 +74,23 @@ export function AdminSidebar() {
 
   return (
     <aside className="w-64 bg-gray-900 text-gray-300 h-screen flex flex-col flex-shrink-0 transition-all duration-300 overflow-y-auto">
-      <div className="p-6 flex items-center gap-3 bg-gray-950 sticky top-0 z-10">
-        <div className="w-8 h-8 bg-primary rounded flex items-center justify-center font-bold text-white shadow-lg">
-          S
-        </div>
-        <div>
-          <h2 className="text-white font-bold tracking-wide">SERENA OS</h2>
-          <p className="text-xs text-gray-500">Admin Portal v2.0</p>
+      <div className="p-4 flex flex-col items-center gap-2 bg-gray-950 sticky top-0 z-10 border-b border-gray-800">
+        <Link href="/admin/dashboard" className="flex flex-col items-center gap-1">
+          <Image
+            src="/iraya-logo.png"
+            alt="IRAYA"
+            width={64}
+            height={64}
+            className="object-contain"
+          />
+          <h2 className="text-white font-bold tracking-wide text-sm">IRAYA</h2>
+          <p className="text-xs text-gray-500 text-center leading-tight">
+            Inclusive · Responsible · Accountable<br />Yearning for Action
+          </p>
+        </Link>
+        <div className="flex items-center gap-2 mt-1 pt-2 border-t border-gray-800 w-full justify-center">
+          <Image src="/cec-logo.png" alt="CEC" width={20} height={20} className="object-contain opacity-60" />
+          <p className="text-xs text-gray-500">CEC · Partido State University</p>
         </div>
       </div>
 

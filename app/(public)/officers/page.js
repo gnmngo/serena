@@ -1,9 +1,9 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { User, Mail, Calendar, Users, Briefcase } from 'lucide-react';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Council Officers | SERENA',
+  title: 'Council Officers | IRAYA',
   description: 'Meet the Student Council Officers of the CEC Student Council',
 };
 

@@ -1,10 +1,10 @@
-import { FileText, Search, Filter, Folder, Clock, Star } from 'lucide-react';
+﻿import { FileText, Search, Filter, Folder, Clock, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 import { DocumentPreview } from '../../components/DocumentPreview';
 
 export const metadata = {
-  title: 'Document Center | SERENA',
+  title: 'Document Center | IRAYA',
   description: 'Public document repository of the CEC Student Council',
 };
 

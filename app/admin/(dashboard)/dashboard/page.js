@@ -1,4 +1,4 @@
-import { 
+﻿import { 
   Users, Activity, Wallet, FileText, Megaphone, 
   ArrowUpRight, Target, Clock, MessageSquare, AlertCircle
 } from 'lucide-react';
@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata = {
-  title: 'Dashboard | SERENA OS',
+  title: 'Dashboard | IRAYA',
 };
 
 export default async function AdminDashboardPage() {

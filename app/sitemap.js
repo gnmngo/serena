@@ -1,5 +1,5 @@
-export default function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://serena.edu.ph'
+﻿export default function sitemap() {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://iraya.edu.ph'
 
   // In a real app, you would also fetch dynamic routes here (projects, announcements).
   // For now, we return the core static routes.

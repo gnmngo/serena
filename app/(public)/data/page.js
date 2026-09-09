@@ -1,8 +1,8 @@
-import { Database, Download, Search, FileJson, Table as TableIcon, FileText } from 'lucide-react';
+﻿import { Database, Download, Search, FileJson, Table as TableIcon, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const metadata = {
-  title: 'Open Data Portal | SERENA',
+  title: 'Open Data Portal | IRAYA',
   description: 'Download raw datasets of the CEC Student Council operations',
 };
 

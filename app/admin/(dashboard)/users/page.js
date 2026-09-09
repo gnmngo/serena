@@ -1,9 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+﻿import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { UsersClient } from './UsersClient'
 
 export const metadata = {
-  title: 'User Management | Admin | SERENA',
+  title: 'User Management | Admin | IRAYA',
 }
 
 export default async function UsersAdminPage() {

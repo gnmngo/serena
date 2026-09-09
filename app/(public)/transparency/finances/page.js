@@ -1,10 +1,10 @@
-import { Download, FileText, TrendingUp, PieChart as PieChartIcon, Activity, Receipt } from 'lucide-react';
+﻿import { Download, FileText, TrendingUp, PieChart as PieChartIcon, Activity, Receipt } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IncomeExpenseTrendChart, DetailedAllocationChart } from './FinanceCharts';
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Financial Transparency | SERENA',
+  title: 'Financial Transparency | IRAYA',
   description: 'Official Financial Records of the CEC Student Council',
 };
 

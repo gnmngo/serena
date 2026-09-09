@@ -1,5 +1,5 @@
-export default function robots() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://serena.edu.ph'
+﻿export default function robots() {
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://iraya.edu.ph'
 
   return {
     rules: {

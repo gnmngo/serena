@@ -1,10 +1,10 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { Target, Search, Filter, Calendar, Users, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Projects | SERENA',
+  title: 'Projects | IRAYA',
   description: 'Ongoing and Completed Projects of the CEC Student Council',
 };
 

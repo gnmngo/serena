@@ -1,10 +1,10 @@
-import { FileText, Search, Filter, Calendar, Download, Scale } from 'lucide-react';
+﻿import { FileText, Search, Filter, Calendar, Download, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 import { DocumentPreview } from '../../components/DocumentPreview';
 
 export const metadata = {
-  title: 'Resolutions | SERENA',
+  title: 'Resolutions | IRAYA',
   description: 'Official resolutions enacted by the CEC Student Council',
 };
 

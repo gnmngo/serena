@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { Button } from '@/components/ui/button';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -25,7 +25,7 @@ export default function ExportButton({ data, fileName = 'export', summary = null
     const pageWidth = doc.internal.pageSize.getWidth();
     doc.setFontSize(16);
     doc.setTextColor(52, 52, 52);
-    doc.text('SERENA Export', pageWidth / 2, 20, { align: 'center' });
+    doc.text('IRAYA Export', pageWidth / 2, 20, { align: 'center' });
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
     doc.text(`Generated: ${new Date().toLocaleString()}`, pageWidth / 2, 28, { align: 'center' });

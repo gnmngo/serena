@@ -1,10 +1,10 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { Megaphone, Search, Pin, Calendar, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createClient } from '../../lib/supabase/server';
 
 export const metadata = {
-  title: 'Announcements | SERENA',
+  title: 'Announcements | IRAYA',
   description: 'Official announcements from the CEC Student Council',
 };
 

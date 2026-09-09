@@ -1,9 +1,9 @@
-import { MapPin, Mail, Clock, MessageSquare, Globe, HelpCircle } from 'lucide-react';
+﻿import { MapPin, Mail, Clock, MessageSquare, Globe, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 export const metadata = {
-  title: 'Contact Us | SERENA',
+  title: 'Contact Us | IRAYA',
   description: 'Contact the CEC Student Council',
 };
 

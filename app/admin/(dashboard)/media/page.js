@@ -1,8 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
+﻿import { createClient } from '@/lib/supabase/server'
 import { MediaLibraryClient } from './MediaLibraryClient'
 
 export const metadata = {
-  title: 'Media Library | Admin | SERENA',
+  title: 'Media Library | Admin | IRAYA',
   description: 'Manage all assets, documents, and images uploaded to the portal.',
 }
 

@@ -93,8 +93,8 @@ export default function Sidebar({ isOpen, onClose }) {
         <div className="flex flex-col h-full">
           <div className="p-5 border-b border-gray-700 flex flex-col items-center">
             <Link href="/" className="flex flex-col items-center">
-              <Image src="/white-serena-logo.png" alt="SERENA" width={80} height={80} className="object-contain" />
-              <span className="text-white font-bold text-xl mt-2 tracking-tight">SERENA</span>
+              <Image src="/iraya-logo.png" alt="IRAYA" width={80} height={80} className="object-contain" />
+              <span className="text-white font-bold text-xl mt-2 tracking-tight">IRAYA</span>
             </Link>
           </div>
           <nav className="flex-1 p-4 space-y-1">
