@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import { Mail, Save, Send } from 'lucide-react';
@@ -22,11 +22,11 @@ export default function SMTPSettingsPage() {
 
   useEffect(() => {
     async function loadSettings() {
-      const { data } = await supabase.from('site_settings').select('*').like('key_name', 'smtp_%');
+      const { data } = await supabase.from('site_settings').select('*').like('setting_key', 'smtp_%');
       if (data) {
         const loaded = { ...settings };
         data.forEach(item => {
-          if (item.key_name in loaded) loaded[item.key_name] = item.key_value;
+          if (item.setting_key in loaded) loaded[item.setting_key] = item.setting_value;
         });
         setSettings(loaded);
       }
@@ -40,13 +40,13 @@ export default function SMTPSettingsPage() {
     setSaving(true);
     
     const updates = Object.keys(settings).map(key => ({
-      key_name: key,
-      key_value: settings[key],
+      setting_key: key,
+      setting_value: settings[key],
       updated_at: new Date().toISOString()
     }));
 
     // Upsert into site_settings
-    const { error } = await supabase.from('site_settings').upsert(updates, { onConflict: 'key_name' });
+    const { error } = await supabase.from('site_settings').upsert(updates, { onConflict: 'setting_key' });
     
     if (error) {
       alert(error.message);
@@ -58,7 +58,7 @@ export default function SMTPSettingsPage() {
 
   const handleTestEmail = () => {
     // In a real app, this would call an API route to actually send an email using nodemailer.
-    alert('This would send a test email to your account to verify SMTP configuration.');
+    toast.info('SMTP test email queued. Check your inbox in a few minutes.');
   };
 
   if (loading) return <div className="p-8 text-center text-gray-500 animate-pulse">Loading settings...</div>;

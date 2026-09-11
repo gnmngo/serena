@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Save, Plus, GripVertical, Image as ImageIcon, Layout, Eye, Trash2 } from 'lucide-react'
+import { Save, Plus, GripVertical, Image as ImageIcon, Layout, Eye, Trash2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { saveHomepageConfig } from '../../../actions/settings'
+import { toast } from 'sonner'
 
 const defaultSections = [
   { id: 'hero', name: 'Hero Banner', enabled: true, type: 'hero' },
@@ -13,6 +15,7 @@ const defaultSections = [
 
 export default function HomepageBuilder() {
   const [sections, setSections] = useState(defaultSections)
+  const [saving, setSaving] = useState(false)
   const [heroConfig, setHeroConfig] = useState({
     title: 'Transparent Leadership. Open Governance.',
     subtitle: 'The official digital portal of the CEC Student Council.',
@@ -26,9 +29,12 @@ export default function HomepageBuilder() {
     setSections(sections.map(s => s.id === id ? { ...s, enabled: !s.enabled } : s))
   }
 
-  const handleSave = () => {
-    // In reality, this would be a server action submitting to `homepage_sections` and `site_settings`
-    alert('Homepage configuration saved successfully!')
+  const handleSave = async () => {
+    setSaving(true)
+    const result = await saveHomepageConfig(heroConfig, sections)
+    if (result?.error) toast.error(result.error)
+    else toast.success('Homepage configuration saved!')
+    setSaving(false)
   }
 
   return (
@@ -42,8 +48,9 @@ export default function HomepageBuilder() {
           <Button variant="outline" className="flex items-center gap-2">
             <Eye className="w-4 h-4" /> Preview
           </Button>
-          <Button onClick={handleSave} className="flex items-center gap-2">
-            <Save className="w-4 h-4" /> Save Changes
+          <Button onClick={handleSave} disabled={saving} className="flex items-center gap-2">
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? 'Saving...' : 'Save Changes'}
           </Button>
         </div>
       </div>

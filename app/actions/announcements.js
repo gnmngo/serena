@@ -18,6 +18,19 @@ export async function getAnnouncements() {
   return data
 }
 
+export async function getAnnouncementById(id) {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('*')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .single()
+  
+  if (error) throw new Error(error.message)
+  return data
+}
+
 export async function createAnnouncement(formData) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -48,6 +61,34 @@ export async function createAnnouncement(formData) {
   return { success: true, data }
 }
 
+export async function updateAnnouncement(id, formData) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const isPublished = formData.get('is_published') === 'true'
+  
+  const { error } = await supabase
+    .from('announcements')
+    .update({
+      title: formData.get('title'),
+      content: formData.get('content'),
+      category: formData.get('category'),
+      is_published: isPublished,
+      is_pinned: formData.get('is_pinned') === 'true',
+      published_at: isPublished ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', id)
+
+  if (error) return { error: error.message }
+  
+  revalidatePath('/admin/announcements')
+  revalidatePath('/announcements')
+  revalidatePath('/')
+  return { success: true }
+}
+
 export async function softDeleteAnnouncements(ids) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -56,6 +97,23 @@ export async function softDeleteAnnouncements(ids) {
   const { error } = await supabase
     .from('announcements')
     .update({ deleted_at: new Date().toISOString() })
+    .in('id', ids)
+
+  if (error) return { error: error.message }
+  
+  revalidatePath('/admin/announcements')
+  revalidatePath('/announcements')
+  return { success: true }
+}
+
+export async function restoreAnnouncements(ids) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const { error } = await supabase
+    .from('announcements')
+    .update({ deleted_at: null })
     .in('id', ids)
 
   if (error) return { error: error.message }

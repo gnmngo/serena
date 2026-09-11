@@ -31,8 +31,11 @@ export default function EventsPage() {
   };
 
   useEffect(() => {
-    fetchEvents();
-    getUserRole();
+    async function load() {
+      await fetchEvents();
+      await getUserRole();
+    }
+    load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

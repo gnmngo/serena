@@ -1,6 +1,7 @@
-﻿import { ShieldCheck, FileText, PieChart, Users, CheckCircle2, AlertCircle, Calendar } from 'lucide-react';
+import { ShieldCheck, FileText, PieChart, Users, CheckCircle2, AlertCircle, Calendar, TrendingUp, TrendingDown } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { createClient } from '../../lib/supabase/server';
 import { BudgetAllocationChart, SpendingTimelineChart } from './DashboardCharts';
 
 export const metadata = {
@@ -8,7 +9,72 @@ export const metadata = {
   description: 'Official Digital Governance Transparency Dashboard',
 };
 
-export default function TransparencyDashboard() {
+export default async function TransparencyDashboard() {
+  const supabase = await createClient();
+
+  // Fetch live finance summary
+  const { data: finances } = await supabase
+    .from('finances')
+    .select('type, amount, title, transaction_date, category, created_at')
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false });
+
+  const { data: projects } = await supabase
+    .from('projects')
+    .select('id, status')
+    .is('deleted_at', null)
+    .eq('is_published', true);
+
+  const { data: recentDocs } = await supabase
+    .from('meeting_minutes')
+    .select('id, title, meeting_date, created_at')
+    .is('deleted_at', null)
+    .eq('is_published', true)
+    .order('created_at', { ascending: false })
+    .limit(3);
+
+  const { data: recentResolutions } = await supabase
+    .from('resolutions')
+    .select('id, title, resolution_number, created_at')
+    .is('deleted_at', null)
+    .eq('is_published', true)
+    .order('created_at', { ascending: false })
+    .limit(2);
+
+  // Calculate real metrics
+  const totalIncome = (finances || [])
+    .filter(f => f.type === 'income')
+    .reduce((sum, f) => sum + Number(f.amount), 0);
+
+  const totalExpense = (finances || [])
+    .filter(f => f.type === 'expense')
+    .reduce((sum, f) => sum + Number(f.amount), 0);
+
+  const balance = totalIncome - totalExpense;
+  const completedProjects = (projects || []).filter(p => p.status === 'completed').length;
+  const totalProjects = (projects || []).length;
+  const totalRecords = (recentDocs?.length || 0) + (recentResolutions?.length || 0);
+
+  const formatPHP = (n) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 }).format(n);
+
+  // Combine recent records
+  const recentRecords = [
+    ...(recentDocs || []).map(d => ({
+      title: d.title,
+      type: 'Minutes',
+      date: new Date(d.meeting_date || d.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+      href: '/minutes',
+      icon: Users,
+    })),
+    ...(recentResolutions || []).map(r => ({
+      title: r.title,
+      type: 'Resolution',
+      date: new Date(r.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }),
+      href: '/resolutions',
+      icon: FileText,
+    })),
+  ].sort(() => -1).slice(0, 4);
+
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
@@ -20,39 +86,42 @@ export default function TransparencyDashboard() {
           </div>
           <h1 className="font-heading text-4xl font-bold mb-4">Transparency Dashboard</h1>
           <p className="text-gray-600 max-w-2xl text-lg">
-            Welcome to the open records portal of the Partido State University CEC Student Council. 
-            We believe that every student has the right to know how their council operates.
+            Welcome to the open records portal of the CEC Student Council — IRAYA.
+            We believe every student has the right to know how their council operates.
           </p>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-12 space-y-12">
-        {/* Core Metrics & Transparency Score */}
+        {/* Core Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div className="card p-6 bg-gradient-to-br from-primary to-primary-dark text-white shadow-xl shadow-primary/20">
-            <h3 className="font-heading text-blue-100 font-semibold mb-2">Transparency Score</h3>
-            <div className="text-5xl font-bold mb-2">98<span className="text-2xl text-blue-200">/100</span></div>
-            <p className="text-sm text-blue-100">Based on timely document publishing and financial liquidation.</p>
+            <h3 className="font-heading text-blue-100 font-semibold mb-2">Available Balance</h3>
+            <div className="text-4xl font-bold mb-2">{formatPHP(balance)}</div>
+            <p className="text-sm text-blue-100">
+              {balance >= 0 ? (
+                <span className="flex items-center gap-1"><TrendingUp className="w-3 h-3" /> Surplus</span>
+              ) : (
+                <span className="flex items-center gap-1"><TrendingDown className="w-3 h-3" /> Deficit</span>
+              )}
+            </p>
           </div>
           <div className="card p-6 flex flex-col justify-center">
-            <div className="text-sm text-gray-500 font-medium mb-1">Annual Budget</div>
-            <div className="text-3xl font-bold text-gray-900 mb-2">₱150,000</div>
-            <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-              <div className="bg-primary h-full rounded-full" style={{ width: '45%' }} />
-            </div>
-            <div className="text-xs text-gray-500 mt-2">45% Utilized</div>
+            <div className="text-sm text-gray-500 font-medium mb-1">Total Income</div>
+            <div className="text-3xl font-bold text-emerald-600 mb-2">{formatPHP(totalIncome)}</div>
+            <div className="text-xs text-gray-500">{(finances || []).filter(f => f.type === 'income').length} transactions</div>
+          </div>
+          <div className="card p-6 flex flex-col justify-center">
+            <div className="text-sm text-gray-500 font-medium mb-1">Total Expenses</div>
+            <div className="text-3xl font-bold text-red-600 mb-2">{formatPHP(totalExpense)}</div>
+            <div className="text-xs text-gray-500">{(finances || []).filter(f => f.type === 'expense').length} transactions</div>
           </div>
           <div className="card p-6 flex flex-col justify-center">
             <div className="text-sm text-gray-500 font-medium mb-1">Projects Completed</div>
-            <div className="text-3xl font-bold text-gray-900 mb-2">12</div>
+            <div className="text-3xl font-bold text-gray-900 mb-2">{completedProjects}</div>
             <div className="flex items-center gap-1 text-sm text-success font-medium">
-              <CheckCircle2 className="w-4 h-4" /> 100% Success Rate
+              <CheckCircle2 className="w-4 h-4" /> of {totalProjects} total
             </div>
-          </div>
-          <div className="card p-6 flex flex-col justify-center">
-            <div className="text-sm text-gray-500 font-medium mb-1">Reports Published</div>
-            <div className="text-3xl font-bold text-gray-900 mb-2">34</div>
-            <div className="text-sm text-gray-500">Across 5 committees</div>
           </div>
         </div>
 
@@ -78,36 +147,34 @@ export default function TransparencyDashboard() {
           </div>
         </div>
 
-        {/* Recent Updates & Quick Links */}
+        {/* Recent Records & Quick Links */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 card overflow-hidden">
             <div className="border-b border-border p-6 flex justify-between items-center">
               <h3 className="font-heading font-bold text-xl">Recent Public Records</h3>
-              <Button variant="ghost" size="sm" className="text-primary">View All</Button>
             </div>
             <div className="divide-y divide-border">
-              {[
-                { title: 'Liquidation Report: CEC Hackathon', type: 'Finance', date: 'Oct 24, 2026', icon: PieChart },
-                { title: 'Resolution No. 12: Student Welfare Fund', type: 'Resolution', date: 'Oct 20, 2026', icon: FileText },
-                { title: 'Executive Committee Meeting Minutes', type: 'Minutes', date: 'Oct 15, 2026', icon: Users },
-              ].map((record, i) => (
-                <div key={i} className="p-6 flex items-start gap-4 hover:bg-gray-50 transition-colors">
-                  <div className="w-10 h-10 rounded-lg bg-blue-50 text-primary flex items-center justify-center shrink-0">
-                    <record.icon className="w-5 h-5" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-bold text-gray-900 mb-1">{record.title}</h4>
-                    <div className="flex items-center gap-3 text-sm text-gray-500">
-                      <span className="badge badge-info">{record.type}</span>
-                      <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {record.date}</span>
+              {recentRecords.length === 0 ? (
+                <div className="p-8 text-center text-gray-400">No public records published yet.</div>
+              ) : (
+                recentRecords.map((record, i) => (
+                  <Link key={i} href={record.href} className="p-6 flex items-start gap-4 hover:bg-gray-50 transition-colors block">
+                    <div className="w-10 h-10 rounded-lg bg-blue-50 text-primary flex items-center justify-center shrink-0">
+                      <record.icon className="w-5 h-5" />
                     </div>
-                  </div>
-                  <Button variant="outline" size="sm">Download</Button>
-                </div>
-              ))}
+                    <div className="flex-1">
+                      <h4 className="font-bold text-gray-900 mb-1">{record.title}</h4>
+                      <div className="flex items-center gap-3 text-sm text-gray-500">
+                        <span className="badge badge-info">{record.type}</span>
+                        <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {record.date}</span>
+                      </div>
+                    </div>
+                  </Link>
+                ))
+              )}
             </div>
           </div>
-          
+
           <div className="space-y-6">
             <div className="card p-6">
               <h3 className="font-heading font-bold text-lg mb-4">Transparency Directories</h3>

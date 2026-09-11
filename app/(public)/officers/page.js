@@ -1,4 +1,4 @@
-﻿import Link from 'next/link';
+import Link from 'next/link';
 import { User, Mail, Calendar, Users, Briefcase } from 'lucide-react';
 import { createClient } from '../../lib/supabase/server';
 
@@ -12,7 +12,6 @@ export default async function OfficersPage() {
   const { data: officers } = await supabase
     .from('officers')
     .select('*, committees(name)')
-    .eq('status', 'active')
     .is('deleted_at', null)
     .order('name');
 
