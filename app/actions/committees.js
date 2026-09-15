@@ -2,18 +2,21 @@
 import { createClient } from '../lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function getCommittees() {
+export async function getCommittees(showDeleted = false) {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('committees')
     .select('id, name, description, created_at')
-    .is('deleted_at', null)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: true })
+
+  if (!showDeleted) query = query.is('deleted_at', null)
+
+  const { data, error } = await query
   if (error) throw new Error(error.message)
   return data
 }
 
-export async function createCommittee(formData) {
+export async function createCommittee(payload) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
@@ -21,20 +24,20 @@ export async function createCommittee(formData) {
   const { data, error } = await supabase
     .from('committees')
     .insert({
-      name: formData.get('name'),
-      description: formData.get('description')
+      name: payload.name,
+      description: payload.description || null,
     })
     .select()
     .single()
-    
+
   if (error) return { error: error.message }
-  
+
   revalidatePath('/admin/committees')
   revalidatePath('/committees')
   return { success: true, data }
 }
 
-export async function updateCommittee(id, formData) {
+export async function updateCommittee(id, payload) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
@@ -42,14 +45,14 @@ export async function updateCommittee(id, formData) {
   const { error } = await supabase
     .from('committees')
     .update({
-      name: formData.get('name'),
-      description: formData.get('description'),
-      updated_at: new Date().toISOString()
+      name: payload.name,
+      description: payload.description || null,
+      updated_at: new Date().toISOString(),
     })
     .eq('id', id)
 
   if (error) return { error: error.message }
-  
+
   revalidatePath('/admin/committees')
   revalidatePath('/committees')
   return { success: true }
@@ -57,7 +60,10 @@ export async function updateCommittee(id, formData) {
 
 export async function softDeleteCommittees(ids) {
   const supabase = await createClient()
-  const { error } = await supabase.from('committees').update({ deleted_at: new Date().toISOString() }).in('id', ids)
+  const { error } = await supabase
+    .from('committees')
+    .update({ deleted_at: new Date().toISOString() })
+    .in('id', ids)
   if (error) return { error: error.message }
   revalidatePath('/admin/committees')
   return { success: true }
@@ -65,7 +71,10 @@ export async function softDeleteCommittees(ids) {
 
 export async function restoreCommittees(ids) {
   const supabase = await createClient()
-  const { error } = await supabase.from('committees').update({ deleted_at: null }).in('id', ids)
+  const { error } = await supabase
+    .from('committees')
+    .update({ deleted_at: null })
+    .in('id', ids)
   if (error) return { error: error.message }
   revalidatePath('/admin/committees')
   return { success: true }
