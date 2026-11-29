@@ -4,47 +4,54 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '../lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
-export async function inviteUser(email, role, fullName) {
-  const adminClient = createAdminClient()
+const ROLES = ['admin', 'super_admin']
+
+// Verifies the caller is a signed-in super administrator. Returns { user } or { error }.
+async function requireSuperAdmin() {
   const supabase = await createClient()
-  
-  // Verify current user is super_admin
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'super_admin') return { error: 'Only super administrators can invite users.' }
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (profile?.role !== 'super_admin') return { error: 'Only super administrators can do this.' }
+  return { user }
+}
 
-  // 1. Invite User
-  const { data: authData, error: authError } = await adminClient.auth.admin.inviteUserByEmail(email)
+export async function inviteUser(email, role, fullName) {
+  const auth = await requireSuperAdmin()
+  if (auth.error) return auth
+  if (!ROLES.includes(role)) return { error: 'Invalid role.' }
+
+  const adminClient = createAdminClient()
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || ''
+  const { data: authData, error: authError } = await adminClient.auth.admin.inviteUserByEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/admin/reset-password`,
+  })
   if (authError) return { error: authError.message }
 
   const newUserId = authData.user.id
 
-  // 2. Update Profile & Role (using admin client to bypass RLS if needed, or normal client)
-  await adminClient.from('profiles').update({
-    full_name: fullName,
-    role: role
-  }).eq('id', newUserId)
+  // The profile row may be created by a DB trigger; upsert covers both cases.
+  const { error: profileError } = await adminClient
+    .from('profiles')
+    .upsert({ id: newUserId, full_name: fullName, role }, { onConflict: 'id' })
+  if (profileError) return { error: 'User invited, but saving the profile failed: ' + profileError.message }
 
-  // 3. Update user_roles table
-  await adminClient.from('user_roles').insert({
-    user_id: newUserId,
-    role: role,
-    assigned_by: user.id
-  })
+  await adminClient.from('user_roles').delete().eq('user_id', newUserId)
+  const { error: roleError } = await adminClient
+    .from('user_roles')
+    .insert({ user_id: newUserId, role, assigned_by: auth.user.id })
+  if (roleError) return { error: 'User invited, but saving the role failed: ' + roleError.message }
 
   revalidatePath('/admin/users')
   return { success: true }
 }
 
 export async function disableUser(userId, disabled) {
-  const adminClient = createAdminClient()
-  const supabase = await createClient()
-  
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user?.id).single()
-  if (profile?.role !== 'super_admin') return { error: 'Only super administrators can disable users.' }
+  const auth = await requireSuperAdmin()
+  if (auth.error) return auth
+  if (userId === auth.user.id) return { error: 'You cannot disable your own account.' }
 
+  const adminClient = createAdminClient()
   const { error } = await adminClient.auth.admin.updateUserById(userId, { ban_duration: disabled ? '87600h' : 'none' })
   if (error) return { error: error.message }
 
@@ -53,20 +60,33 @@ export async function disableUser(userId, disabled) {
 }
 
 export async function assignRole(userId, newRole) {
-  const adminClient = createAdminClient()
-  const supabase = await createClient()
-  
-  const { data: { user } } = await supabase.auth.getUser()
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user?.id).single()
-  if (profile?.role !== 'super_admin') return { error: 'Only super administrators can assign roles.' }
+  const auth = await requireSuperAdmin()
+  if (auth.error) return auth
+  if (!ROLES.includes(newRole)) return { error: 'Invalid role.' }
+  if (userId === auth.user.id) return { error: 'You cannot change your own role.' }
 
-  await adminClient.from('profiles').update({ role: newRole }).eq('id', userId)
-  
-  await adminClient.from('user_roles').insert({
-    user_id: userId,
-    role: newRole,
-    assigned_by: user.id
-  })
+  const adminClient = createAdminClient()
+  const { error } = await adminClient.from('profiles').update({ role: newRole }).eq('id', userId)
+  if (error) return { error: error.message }
+
+  await adminClient.from('user_roles').delete().eq('user_id', userId)
+  const { error: roleError } = await adminClient
+    .from('user_roles')
+    .insert({ user_id: userId, role: newRole, assigned_by: auth.user.id })
+  if (roleError) return { error: roleError.message }
+
+  revalidatePath('/admin/users')
+  return { success: true }
+}
+
+export async function deleteUser(userId) {
+  const auth = await requireSuperAdmin()
+  if (auth.error) return auth
+  if (userId === auth.user.id) return { error: 'You cannot delete your own account.' }
+
+  const adminClient = createAdminClient()
+  const { error } = await adminClient.auth.admin.deleteUser(userId)
+  if (error) return { error: error.message }
 
   revalidatePath('/admin/users')
   return { success: true }

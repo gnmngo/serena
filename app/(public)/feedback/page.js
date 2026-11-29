@@ -1,5 +1,4 @@
-﻿import { MessageSquare, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { MessageSquare, CheckCircle2, Clock, Info, XCircle } from 'lucide-react';
 import { FeedbackForm } from '../../components/FeedbackForm';
 import { createClient } from '../../lib/supabase/server';
 
@@ -66,7 +65,8 @@ export default async function FeedbackPortalPage() {
                         Council Action:
                         {item.status === 'resolved' && <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Resolved</span>}
                         {item.status === 'approved' && <span className="text-primary flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Approved</span>}
-                        {item.status === 'received' && <span className="text-amber-600 flex items-center gap-1"><Clock className="w-4 h-4" /> Under Review</span>}
+                        {item.status === 'implemented' && <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Implemented</span>}
+                        {(item.status === 'received' || item.status === 'under_review') && <span className="text-amber-600 flex items-center gap-1"><Clock className="w-4 h-4" /> Under Review</span>}
                         {item.status === 'declined' && <span className="text-red-600 flex items-center gap-1"><XCircle className="w-4 h-4" /> Declined</span>}
                       </div>
                       {item.admin_response ? (
@@ -80,11 +80,6 @@ export default async function FeedbackPortalPage() {
               )}
             </div>
             
-            {feedback?.length > 0 && (
-              <div className="pt-4 text-center">
-                <Button variant="outline">Load Previous Feedback</Button>
-              </div>
-            )}
           </div>
 
         </div>

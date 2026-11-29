@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import { createClient } from '../../../lib/supabase/server';
 
 export async function generateMetadata({ params }) {
@@ -31,9 +32,9 @@ export default async function AnnouncementPage({ params }) {
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-4">
-        <a href="/announcements" className="text-primary hover:underline mb-6 inline-block">
+        <Link href="/announcements" className="text-primary hover:underline mb-6 inline-block">
           &larr; Back to Announcements
-        </a>
+        </Link>
         <article className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 md:p-12">
           <div className="mb-8 text-center">
             {announcement.category && (

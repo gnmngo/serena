@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from 'sonner';
 import { useState, useEffect, useMemo } from 'react'
 import { Plus, Edit2, CheckCircle2, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ export function ResolutionsClient({ initialData }) {
     const ids = selectedRows.map(r => r.id)
     const res = await bulkSoftDelete('documents', ids, '/admin/resolutions')
     
-    if (res.error) alert(res.error)
+    if (res.error) toast.error(res.error)
     else router.refresh()
   }
 
@@ -48,7 +49,7 @@ export function ResolutionsClient({ initialData }) {
     const ids = selectedRows.map(r => r.id)
     const res = await bulkRestore('documents', ids, '/admin/resolutions')
     
-    if (res.error) alert(res.error)
+    if (res.error) toast.error(res.error)
     else router.refresh()
   }
 
@@ -58,7 +59,7 @@ export function ResolutionsClient({ initialData }) {
     const ids = selectedRows.map(r => r.id)
     const res = await bulkPermanentDelete('documents', ids, '/admin/resolutions')
     
-    if (res.error) alert(res.error)
+    if (res.error) toast.error(res.error)
     else router.refresh()
   }
 
@@ -96,7 +97,7 @@ export function ResolutionsClient({ initialData }) {
     }
 
     if (res.error) {
-      alert(res.error)
+      toast.error(res.error)
     } else {
       setIsModalOpen(false)
       router.refresh()

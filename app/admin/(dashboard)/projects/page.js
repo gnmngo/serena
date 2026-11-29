@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from 'sonner';
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { Plus, Edit2, CheckCircle2, Clock } from 'lucide-react'
@@ -31,7 +32,7 @@ export default function ProjectsAdminPage() {
     const ids = selectedRows.map(r => r.id)
     const res = await softDeleteProjects(ids)
     
-    if (res.error) alert(res.error)
+    if (res.error) toast.error(res.error)
     else setData(data.filter(d => !ids.includes(d.id)))
   }
 

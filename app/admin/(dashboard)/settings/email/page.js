@@ -49,9 +49,9 @@ export default function SMTPSettingsPage() {
     const { error } = await supabase.from('site_settings').upsert(updates, { onConflict: 'setting_key' });
     
     if (error) {
-      alert(error.message);
+      toast.error(error.message);
     } else {
-      toast?.success('SMTP Settings saved successfully');
+      toast.success('SMTP Settings saved successfully');
     }
     setSaving(false);
   };

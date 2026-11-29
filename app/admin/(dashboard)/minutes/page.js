@@ -1,5 +1,6 @@
 'use client';
 
+import { toast } from 'sonner';
 import { useState, useEffect, useMemo } from 'react';
 import { Plus, Edit2, Trash2, RotateCcw, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,7 @@ export default function MinutesAdminPage() {
     if (!confirm(`Are you sure you want to delete ${selectedRows.length} items?`)) return;
     const ids = selectedRows.map((r) => r.id);
     const res = await bulkSoftDelete('meeting_minutes', ids, '/admin/minutes');
-    if (res.error) alert(res.error);
+    if (res.error) toast.error(res.error);
     else loadData();
   };
 
@@ -52,7 +53,7 @@ export default function MinutesAdminPage() {
     if (!confirm(`Are you sure you want to restore ${selectedRows.length} items?`)) return;
     const ids = selectedRows.map((r) => r.id);
     const res = await bulkRestore('meeting_minutes', ids, '/admin/minutes');
-    if (res.error) alert(res.error);
+    if (res.error) toast.error(res.error);
     else loadData();
   };
 
@@ -91,14 +92,14 @@ export default function MinutesAdminPage() {
     
     if (editingRecord) {
       const res = await updateMinute(editingRecord.id, payload);
-      if (res.error) alert(res.error);
+      if (res.error) toast.error(res.error);
       else {
         setIsModalOpen(false);
         loadData();
       }
     } else {
       const res = await createMinute(payload);
-      if (res.error) alert(res.error);
+      if (res.error) toast.error(res.error);
       else {
         setIsModalOpen(false);
         loadData();

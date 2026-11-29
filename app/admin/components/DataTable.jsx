@@ -50,13 +50,14 @@ export function DataTable({
     if (!rows.length) return;
     
     // Get headers
-    const headers = columns.filter(c => c.accessorKey || c.id).map(c => c.header || c.accessorKey || c.id);
+    const exportable = columns.filter(c => (c.accessorKey || c.accessorFn) && typeof c.header === 'string');
+    const headers = exportable.map(c => c.header);
     
     const csvRows = [headers.join(',')];
     
     rows.forEach(row => {
-      const values = columns.filter(c => c.accessorKey || c.id).map(col => {
-        const val = col.accessorKey ? row[col.accessorKey] : '';
+      const values = exportable.map(col => {
+        const val = col.accessorKey ? row[col.accessorKey] : col.accessorFn(row);
         // Escape quotes and wrap in quotes to handle commas in values
         return `"${String(val || '').replace(/"/g, '""')}"`;
       });

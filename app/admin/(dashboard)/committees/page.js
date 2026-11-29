@@ -34,7 +34,8 @@ export default function CommitteesAdminPage() {
   };
 
   useEffect(() => {
-    loadData();
+    async function load() { await loadData(); }
+    load();
   }, [showDeleted]);
 
   const handleBulkDelete = async (selectedRows) => {

@@ -1,9 +1,12 @@
 'use client';
 
 import { Toaster } from 'react-hot-toast';
+import { Toaster as SonnerToaster } from 'sonner';
 
 export default function ToastProvider() {
   return (
+    <>
+    <SonnerToaster position="top-right" richColors closeButton />
     <Toaster
       position="top-right"
       toastOptions={{
@@ -28,5 +31,6 @@ export default function ToastProvider() {
         },
       }}
     />
+    </>
   );
 }

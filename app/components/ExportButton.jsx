@@ -1,11 +1,12 @@
 'use client';
 
+import { toast } from 'sonner';
 import { ExportToCsv } from '@/lib/export';
 
 export default function ExportButton({ data, fileName = 'budget_transactions.csv' }) {
   const handleExport = () => {
     if (!data || data.length === 0) {
-      alert('No data to export');
+      toast.error('No data to export');
       return;
     }
     ExportToCsv(data, fileName);

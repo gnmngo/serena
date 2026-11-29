@@ -23,6 +23,8 @@ export async function saveSetting(key, value) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+  if (!['admin', 'super_admin'].includes(profile?.role)) return { error: 'Only administrators can change settings.' }
 
   const { error } = await supabase
     .from('site_settings')
@@ -35,6 +37,7 @@ export async function saveSetting(key, value) {
     })
 
   if (error) return { error: error.message }
+  if (key === 'contact_info') revalidatePath('/contact')
   return { success: true }
 }
 

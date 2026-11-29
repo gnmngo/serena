@@ -4,7 +4,7 @@ import { useState, useRef } from 'react'
 import { UploadCloud, Folder, File, Search, Trash2, X, Link as LinkIcon, RefreshCw, Info, AlertCircle, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { uploadMedia, deleteMedia, replaceMedia } from '../../../actions/media'
-import { toast } from 'sonner' // or standard alert
+import { toast } from 'sonner'
 
 export function MediaLibraryClient({ initialMedia, folders }) {
   const [media, setMedia] = useState(initialMedia)
@@ -44,9 +44,9 @@ export function MediaLibraryClient({ initialMedia, folders }) {
     if (result.success) {
       setMedia([result.data, ...media])
       setShowUploadModal(false)
-      toast?.success('File uploaded successfully')
+      toast.success('File uploaded successfully')
     } else {
-      alert(result.error)
+      toast.error(result.error)
     }
     setIsUploading(false)
   }
@@ -58,7 +58,7 @@ export function MediaLibraryClient({ initialMedia, folders }) {
       setMedia(media.filter(m => m.id !== file.id))
       setSelectedFile(null)
     } else {
-      alert(res.error || 'Cannot delete file. It might be in use.');
+      toast.error(res.error || 'Cannot delete file. It might be in use.');
     }
   }
 
@@ -72,16 +72,16 @@ export function MediaLibraryClient({ initialMedia, folders }) {
     if (res.success) {
       setMedia(media.map(m => m.id === selectedFile.id ? res.data : m))
       setSelectedFile(res.data)
-      toast?.success('File replaced successfully')
+      toast.success('File replaced successfully')
     } else {
-      alert(res.error)
+      toast.error(res.error)
     }
     setIsUploading(false)
   }
 
   const copyUrl = (url) => {
     navigator.clipboard.writeText(url)
-    alert('URL copied to clipboard')
+    toast.success('URL copied to clipboard')
   }
 
   const filteredMedia = media.filter(m => {

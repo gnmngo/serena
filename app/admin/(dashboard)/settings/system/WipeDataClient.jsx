@@ -18,10 +18,10 @@ export function WipeDataClient() {
     setWiping(true)
     const res = await wipeDemoData()
     if (res.success) {
-      toast?.success('Demo data wiped successfully.')
+      toast.success('Demo data wiped successfully.')
       window.location.reload()
     } else {
-      alert(res.error)
+      toast.error(res.error)
     }
     setWiping(false)
   }

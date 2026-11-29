@@ -1,30 +1,46 @@
-﻿import { 
+import { 
   Users, Activity, Wallet, FileText, Megaphone, 
   ArrowUpRight, Target, Clock, MessageSquare, AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { fetchAuditLogs } from '@/lib/auditLogs';
 
 export const metadata = {
   title: 'Dashboard | IRAYA',
 };
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
   // Fetch Stats
   const { count: activeProjectsCount } = await supabase.from('projects').select('*', { count: 'exact', head: true }).eq('status', 'ongoing').is('deleted_at', null);
-  const { count: unreadFeedbackCount } = await supabase.from('feedback').select('*', { count: 'exact', head: true }).eq('status', 'Pending').is('deleted_at', null);
+  const { count: unreadFeedbackCount } = await supabase.from('feedback').select('*', { count: 'exact', head: true }).in('status', ['received', 'under_review']).is('deleted_at', null);
   const { count: publishedDocsCount } = await supabase.from('documents').select('*', { count: 'exact', head: true }).eq('is_published', true).is('deleted_at', null);
   
-  // Fake budget utilization since we don't have a direct query for it easily
-  const budgetUtilization = '45%'; 
+  // Budget utilization = total expenses / total income recorded in inances.
+  const { data: financeRows, error: financeError } = await supabase
+    .from('finances')
+    .select('type, amount')
+    .is('deleted_at', null);
+  let budgetUtilization = 'N/A';
+  let budgetNote = 'No data yet';
+  if (!financeError && financeRows?.length) {
+    const income = financeRows.filter((r) => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
+    const expense = financeRows.filter((r) => r.type === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
+    if (income > 0) {
+      budgetUtilization = Math.round((expense / income) * 100) + '%';
+      budgetNote = 'Spent of income';
+    }
+  }
 
   const stats = [
     { label: 'Active Projects', value: activeProjectsCount || 0, change: 'Live', trend: 'up', icon: Target, color: 'bg-blue-500' },
     { label: 'Pending Feedback', value: unreadFeedbackCount || 0, change: 'Action Needed', trend: unreadFeedbackCount > 0 ? 'down' : 'up', icon: MessageSquare, color: 'bg-amber-500' },
-    { label: 'Budget Utilization', value: budgetUtilization, change: 'Estimated', trend: 'up', icon: Wallet, color: 'bg-emerald-500' },
+    { label: 'Budget Utilization', value: budgetUtilization, change: budgetNote, trend: 'up', icon: Wallet, color: 'bg-emerald-500' },
     { label: 'Published Docs', value: publishedDocsCount || 0, change: 'Live', trend: 'up', icon: FileText, color: 'bg-purple-500' },
   ];
 
@@ -32,17 +48,13 @@ export default async function AdminDashboardPage() {
   const { data: feedbackQueue } = await supabase
     .from('feedback')
     .select('*')
-    .eq('status', 'Pending')
+    .in('status', ['received', 'under_review'])
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(5);
 
   // Fetch Audit Trail
-  const { data: auditTrail } = await supabase
-    .from('audit_logs')
-    .select('*, admin:admin_id(email)')
-    .order('created_at', { ascending: false })
-    .limit(5);
+  const { rows: auditTrail } = await fetchAuditLogs(supabase, { limit: 5 });
 
   return (
     <div className="space-y-6">
@@ -55,7 +67,9 @@ export default async function AdminDashboardPage() {
           <Link href="/">
             <Button variant="outline" className="bg-white">View Public Portal</Button>
           </Link>
-          <Button>Generate Report</Button>
+          <Link href="/admin/reports">
+            <Button>Generate Report</Button>
+          </Link>
         </div>
       </div>
 
@@ -183,8 +197,8 @@ export default async function AdminDashboardPage() {
                     </div>
                     <div className="w-[calc(100%-2rem)] md:w-[calc(50%-1.5rem)] bg-white border border-gray-100 p-3 rounded-lg shadow-sm">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-gray-900 text-xs truncate max-w-[80px]" title={activity.admin?.email || 'System'}>{activity.admin?.email?.split('@')[0] || 'System'}</span>
-                        <time className="text-[10px] font-medium text-gray-500">{new Date(activity.created_at).toLocaleDateString()}</time>
+                        <span className="font-bold text-gray-900 text-xs truncate max-w-[120px]" title={activity.who}>{activity.who}</span>
+                        <time className="text-[10px] font-medium text-gray-500">{activity.when ? new Date(activity.when).toLocaleDateString() : ''}</time>
                       </div>
                       <div className="text-xs text-gray-600">
                         {activity.action}: <span className="font-medium text-gray-900">{activity.table_name}</span>
